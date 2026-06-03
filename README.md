@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Manhattan Coffee — Taste The Moment
 
-## Getting Started
+![Manhattan Coffee Banner](https://via.placeholder.com/1200x400?text=Manhattan+Cafe)
 
-First, run the development server:
+Manhattan Coffee adalah website landing page interaktif yang menghadirkan pengalaman kopi premium dengan suasana elegan, terinspirasi oleh karakter Manhattan Cafe dari serial *Umamusume*. Website ini menyajikan menu spesial, sajian autentik, dan atmosfer tak terlupakan dalam sebuah antarmuka yang modern, responsif, dan dinamis.
+
+## 🌟 Fitur Utama
+
+- **Desain Elegan & Responsif**: Menggunakan perpaduan tipografi klasik dari *Cormorant Garamond* dan kesan modern-bersih dari *DM Sans*.
+- **Mode Gelap & Terang (Theme)**: Dilengkapi dengan sistem tema menggunakan kustomisasi `ThemeContext`.
+- **Pemutar Musik (Music Player)**: Integrasi pemutar musik background untuk memperkuat suasana kafe saat berselancar.
+- **Efek Jejak Mouse (Mouse Trail)**: Interaksi visual yang estetis mengikuti pergerakan kursor pengguna.
+- **Bagian Konten yang Lengkap**: Mencakup Hero Section, Menu Andalan, Tentang Kami, Atmosfer Kafe, dan Reservasi.
+
+## 🚀 Teknologi yang Digunakan
+
+- **Framework**: [Next.js (App Router)](https://nextjs.org/) v16
+- **UI Library**: [React](https://react.dev/) v19
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/) v4
+- **Tipografi**: Next/Font (Google Fonts)
+- **Package Manager**: [Bun](https://bun.sh/)
+
+## 🛠️ Cara Memulai (Getting Started)
+
+1. Pastikan Anda telah menginstal [Bun](https://bun.sh/) di perangkat Anda.
+2. Instal semua dependensi:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+3. Jalankan server pengembangan (development server):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+bun run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Buka [http://localhost:3000](http://localhost:3000) di browser Anda untuk melihat hasilnya.
 
-## Learn More
+## 📂 Struktur Direktori Utama
 
-To learn more about Next.js, take a look at the following resources:
+- `app/`: Berisi halaman utama, tata letak utama (`layout.tsx`), gaya CSS global, dan router.
+- `app/components/`: Komponen UI yang digunakan kembali (Navbar, Footer, Hero, Menu, dll.).
+- `app/context/`: Manajemen state seperti pengaturan tema terang/gelap.
+- `public/`: Aset statis seperti gambar, ikon, atau berkas audio.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 💡 Mengubah Ikon Website (Favicon)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Jika Anda ingin menyesuaikan ikon website, Anda dapat mengikuti langkah-langkah ini:
+1. Pastikan gambar ikon Anda berformat `.png`, `.jpg`, atau `.ico`.
+2. Ubah nama gambar tersebut menjadi `icon.png`, `icon.jpg`, atau `favicon.ico`.
+3. Pindahkan file tersebut ke dalam folder `app/` (misalnya: `app/icon.png`).
+4. Hapus file favicon lama (jika ada) di dalam folder `app/`.
+5. Mulai ulang server pengembangan (`bun run dev`) agar Next.js mengenali ikon baru Anda.
 
-## Deploy on Vercel
+## 📄 Lisensi
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Proyek ini dibangun untuk tujuan eksplorasi desain, pengembangan website modern, dan demonstrasi interaktivitas menggunakan ekosistem React dan Next.js terbaru.
