@@ -1,6 +1,6 @@
 "use client";
 
-import { CSSProperties, ReactNode } from "react";
+import { CSSProperties, JSX, ReactNode } from "react";
 import { useInView } from "../hooks/useInView";
 
 type AnimType = "fadeUp" | "fadeIn" | "slideLeft" | "slideRight" | "scaleUp";
