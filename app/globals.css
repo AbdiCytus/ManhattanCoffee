@@ -1,26 +1,286 @@
+/* Google Fonts — must be first before @import tailwindcss */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
 @import "tailwindcss";
 
+/* ===================================
+   MANHATTAN CAFÉ — MINIMALIST REDESIGN
+   Light cream × Charcoal × Gold
+   =================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Palette — Light Mode */
+  --cream:       #F5F0E8;
+  --cream-light: #FDFBF7;
+  --cream-dark:  #EDE6D6;
+  --warm-white:  #FFFEF9;
+  --charcoal:    #1C1C1C;
+  --charcoal-mid:#3A3A3A;
+  --charcoal-dim:#6B6B6B;
+  --gold:        #C4A45A;
+  --gold-light:  #D4B870;
+  --gold-dark:   #A08240;
+  --teal:        #2A4A4A;
+  --warm-brown:  #7A5C3A;
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body:    'DM Sans', system-ui, sans-serif;
+
+  /* Spacing */
+  --section-pad: clamp(5rem, 10vw, 9rem);
+  --container:   1200px;
+  --gutter:      clamp(1.5rem, 5vw, 4rem);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ===================================
+   DARK MODE OVERRIDES
+   =================================== */
+[data-theme="dark"] {
+  --cream:       #2A2520;
+  --cream-light: #1A1816;
+  --cream-dark:  #242018;
+  --warm-white:  #1E1C1A;
+  --charcoal:    #F0EDE6;
+  --charcoal-mid:#D4D0C8;
+  --charcoal-dim:#9A968E;
+  --gold:        #C4A45A;
+  --gold-light:  #D4B870;
+  --gold-dark:   #C4A45A;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Smooth color transitions on theme switch */
+*, *::before, *::after {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+/* ===================================
+   RESET
+   =================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--cream-light);
+  color: var(--charcoal);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===================================
+   SCROLLBAR
+   =================================== */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--cream-dark); }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+/* ===================================
+   TYPOGRAPHY
+   =================================== */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  line-height: 1.1;
+  font-weight: 600;
+}
+
+/* ===================================
+   LAYOUT UTILITIES
+   =================================== */
+.container {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.section {
+  padding: var(--section-pad) 0;
+}
+
+/* ===================================
+   BUTTONS
+   =================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 2rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.btn-dark {
+  background: var(--charcoal);
+  color: var(--cream-light);
+}
+.btn-dark:hover {
+  background: var(--charcoal-mid);
+  transform: translateY(-1px);
+}
+
+.btn-outline-dark {
+  background: transparent;
+  color: var(--charcoal);
+  border: 1px solid var(--charcoal);
+}
+.btn-outline-dark:hover {
+  background: var(--charcoal);
+  color: var(--cream-light);
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--cream-light);
+}
+.btn-gold:hover {
+  background: var(--gold-dark);
+  transform: translateY(-1px);
+}
+
+.btn-outline-gold {
+  background: transparent;
+  color: var(--gold-dark);
+  border: 1px solid var(--gold);
+}
+.btn-outline-gold:hover {
+  background: var(--gold);
+  color: white;
+}
+
+/* ===================================
+   SECTION LABEL
+   =================================== */
+.label {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  margin-bottom: 1rem;
+}
+
+/* ===================================
+   DIVIDER
+   =================================== */
+.divider {
+  width: 48px;
+  height: 1px;
+  background: var(--gold);
+  margin: 1.25rem 0;
+}
+
+.divider-center {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ===================================
+   CARD
+   =================================== */
+.card {
+  background: var(--warm-white);
+  border: 1px solid rgba(196,164,90,0.15);
+  transition: all 0.3s ease;
+}
+.card:hover {
+  border-color: rgba(196,164,90,0.35);
+  box-shadow: 0 8px 32px rgba(28,28,28,0.06);
+  transform: translateY(-3px);
+}
+
+/* ===================================
+   ANIMATIONS
+   =================================== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideRight {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideLeft {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-8px); }
+}
+
+@keyframes scaleUp {
+  from { opacity: 0; transform: scale(0.94); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.anim-fade-up   { animation: fadeUp 0.7s ease forwards; }
+.anim-fade-in   { animation: fadeIn 0.7s ease forwards; }
+.anim-slide-r   { animation: slideRight 0.7s ease forwards; }
+.anim-slide-l   { animation: slideLeft 0.7s ease forwards; }
+.anim-float     { animation: float 4s ease-in-out infinite; }
+
+/* Stagger delays */
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+.delay-5 { animation-delay: 0.5s; }
+
+/* ===================================
+   FORM INPUTS
+   =================================== */
+.input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  background: var(--warm-white);
+  border: 1px solid rgba(28,28,28,0.18);
+  border-radius: 0;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--charcoal);
+  outline: none;
+  transition: border-color 0.25s ease;
+  box-sizing: border-box;
+}
+.input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(196,164,90,0.1);
+}
+.input::placeholder {
+  color: var(--charcoal-dim);
+  opacity: 0.6;
+}
+
+/* ===================================
+   RESPONSIVE BREAKPOINTS
+   =================================== */
+@media (max-width: 768px) {
+  :root { --section-pad: 4rem; }
 }
