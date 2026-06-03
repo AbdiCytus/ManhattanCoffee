@@ -5,23 +5,23 @@ import { useTheme } from "../context/ThemeContext";
 
 /* ─── Static dark footer colors (never change with theme) ─── */
 const C = {
-  bg:          "#141210",
-  bgTop:       "#1A1816",
-  border:      "rgba(196,164,90,0.12)",
-  gold:        "#C4A45A",
-  goldDim:     "#A08240",
+  bg: "#141210",
+  bgTop: "#1A1816",
+  border: "rgba(196,164,90,0.12)",
+  gold: "#C4A45A",
+  goldDim: "#A08240",
   textPrimary: "#F0EDE6",
-  textMuted:   "rgba(240,237,230,0.55)",
-  textFaint:   "rgba(240,237,230,0.28)",
+  textMuted: "rgba(240,237,230,0.55)",
+  textFaint: "rgba(240,237,230,0.28)",
   socialHover: "#C4A45A",
 };
 
 const navLinks = [
-  { label: "Home",       id: "home" },
-  { label: "Menu",       id: "menu" },
-  { label: "Our Story",  id: "story" },
+  { label: "Home", id: "home" },
+  { label: "Menu", id: "menu" },
+  { label: "Our Story", id: "story" },
   { label: "Atmosphere", id: "atmosphere" },
-  { label: "Reserve",    id: "reservation" },
+  { label: "Reserve", id: "reservation" },
 ];
 
 const favorites = [
@@ -38,23 +38,23 @@ function InstagramIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
       stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-      <circle cx="12" cy="12" r="4"/>
-      <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/>
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" />
     </svg>
   );
 }
 function XIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   );
 }
 function TiktokIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.22 8.22 0 004.84 1.56V6.78a4.85 4.85 0 01-1.07-.09z"/>
+      <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.22 8.22 0 004.84 1.56V6.78a4.85 4.85 0 01-1.07-.09z" />
     </svg>
   );
 }
@@ -314,10 +314,10 @@ export default function Footer() {
               </h4>
               <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                 {[
-                  { label: "Address", value: "Jl. Manhattan No.1\nJakarta Selatan 12190" },
-                  { label: "Phone",   value: "+62 21 1234 5678" },
-                  { label: "Email",   value: "hello@manhattancafe.id" },
-                  { label: "Hours",   value: "10:00 – 23:00\nBuka setiap hari" },
+                  { label: "Address", value: "Jl. Manhattan No.1\nKalimantan Selatan 12190" },
+                  { label: "Phone", value: "+62 21 1234 5678" },
+                  { label: "Email", value: "hello@manhattancoffee.id" },
+                  { label: "Hours", value: "10:00 – 23:00\nBuka setiap hari" },
                 ].map((c) => (
                   <div key={c.label}>
                     <div style={{
@@ -374,8 +374,8 @@ export default function Footer() {
                   fontWeight: 300,
                   transition: "color 0.2s ease",
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = C.textMuted)}
-                onMouseLeave={(e) => (e.currentTarget.style.color = C.textFaint)}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = C.textMuted)}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = C.textFaint)}
                 >
                   {t}
                 </a>

@@ -2,6 +2,68 @@
 
 import Image from "next/image";
 import ScrollReveal from "./ScrollReveal";
+import { useEffect, useRef, useState } from "react";
+
+/* ─────────────────────────────────────────────────────────
+   COUNTER HOOK
+   ───────────────────────────────────────────────────────── */
+function StatCounter({ raw, label, color = "var(--gold)" }: { raw: string; label: string; color?: string }) {
+  const match = raw.match(/^(\d+\.?\d*)(\D*)$/);
+  const num = match ? parseFloat(match[1]) : 0;
+  const suffix = match ? match[2] : "";
+  const isDecimal = raw.includes(".");
+  const intTarget = isDecimal ? Math.round(num * 10) : Math.round(num);
+
+  const [val, setVal] = useState(0);
+  const ref = useRef<HTMLDivElement | null>(null);
+  const started = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !started.current) {
+          started.current = true;
+          const start = performance.now();
+          const tick = (now: number) => {
+            const progress = Math.min((now - start) / 1600, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setVal(Math.round(eased * intTarget));
+            if (progress < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.5 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [intTarget]);
+
+  const displayStr = isDecimal
+    ? (val / 10).toFixed(1) + suffix
+    : val + suffix;
+
+  return { ref, displayStr };
+}
+
+function AnimStat({ raw, label, color = "var(--gold)", style: extraStyle }: { raw: string; label: string; color?: string; style?: React.CSSProperties }) {
+  const { ref, displayStr } = StatCounter({ raw, label, color });
+  return (
+    <div ref={ref} style={extraStyle}>
+      <div style={{
+        fontFamily: "var(--font-display), serif",
+        fontSize: "2rem", fontWeight: 600, color, lineHeight: 1,
+      }}>{displayStr}</div>
+      <div style={{
+        fontFamily: "var(--font-body), sans-serif",
+        fontSize: "0.58rem", letterSpacing: "0.16em",
+        textTransform: "uppercase", color: "var(--charcoal-dim)", marginTop: "6px",
+      }}>{label}</div>
+    </div>
+  );
+}
 
 const pillars = [
   {
@@ -22,9 +84,9 @@ const pillars = [
 ];
 
 const stats = [
-  { value: "5+",   label: "Years" },
-  { value: "50+",  label: "Menu Items" },
-  { value: "4.9",  label: "Rating" },
+  { value: "5+", label: "Years" },
+  { value: "50+", label: "Menu Items" },
+  { value: "4.9", label: "Rating" },
   { value: "10K+", label: "Happy Guests" },
 ];
 
@@ -117,7 +179,7 @@ export default function StorySection() {
                 color: "var(--charcoal-dim)", fontSize: "0.95rem",
                 lineHeight: 1.9, marginBottom: "1.25rem", fontWeight: 300,
               }}>
-                Manhattan Café lahir dari keyakinan bahwa setiap orang berhak mendapatkan
+                Manhattan Coffee lahir dari keyakinan bahwa setiap orang berhak mendapatkan
                 momen jeda yang bermakna. Bukan sekadar kopi — tapi ruang untuk bernapas,
                 berfikir, dan hadir sepenuhnya.
               </p>
@@ -126,32 +188,27 @@ export default function StorySection() {
                 color: "var(--charcoal-dim)", fontSize: "0.95rem",
                 lineHeight: 1.9, marginBottom: "3rem", fontWeight: 300,
               }}>
-                Terinspirasi dari Manhattan — karakter dengan determinasi dan ketenangan
+                Terinspirasi dari Manhattan Cafe — karakter dengan determinasi dan ketenangan
                 yang kuat — kami percaya keunggulan adalah standar, bukan pengecualian.
                 Setiap sudut kafe ini dirancang untuk menciptakan kenangan yang tak terlupakan.
               </p>
 
-              {/* Stats strip */}
+              {/* Stats strip — animated counters */}
               <div style={{
                 display: "grid", gridTemplateColumns: "repeat(4, 1fr)",
                 borderTop: "1px solid rgba(28,28,28,0.1)",
                 paddingTop: "2rem", marginBottom: "2.5rem",
               }} className="stats-row">
                 {stats.map((s, i) => (
-                  <div key={s.label} style={{
-                    borderRight: i < stats.length - 1 ? "1px solid rgba(28,28,28,0.08)" : "none",
-                    paddingRight: "1.25rem", paddingLeft: i > 0 ? "1.25rem" : 0,
-                  }}>
-                    <div style={{
-                      fontFamily: "var(--font-display), serif",
-                      fontSize: "2rem", fontWeight: 600, color: "var(--gold)", lineHeight: 1,
-                    }}>{s.value}</div>
-                    <div style={{
-                      fontFamily: "var(--font-body), sans-serif",
-                      fontSize: "0.58rem", letterSpacing: "0.16em",
-                      textTransform: "uppercase", color: "var(--charcoal-dim)", marginTop: "6px",
-                    }}>{s.label}</div>
-                  </div>
+                  <AnimStat
+                    key={s.label}
+                    raw={s.value}
+                    label={s.label}
+                    style={{
+                      borderRight: i < stats.length - 1 ? "1px solid rgba(28,28,28,0.08)" : "none",
+                      paddingRight: "1.25rem", paddingLeft: i > 0 ? "1.25rem" : 0,
+                    }}
+                  />
                 ))}
               </div>
 
@@ -182,7 +239,7 @@ export default function StorySection() {
                 }}>
                   <div style={{
                     fontFamily: "var(--font-display), serif", fontSize: "3.5rem",
-                    fontWeight: 300, color: "rgba(28,28,28,0.1)", lineHeight: 1,
+                    fontWeight: 300, color: "var(--charcoal)", opacity: 0.15, lineHeight: 1,
                     marginBottom: "1.25rem", userSelect: "none",
                   }}>{p.num}</div>
                   <div style={{ width: "28px", height: "1.5px", background: "var(--gold)", marginBottom: "1rem" }} />
@@ -200,6 +257,12 @@ export default function StorySection() {
           </div>
         </div>
       </div>
+
+      {/* ── Visual separator: solid background to match the top of Atmosphere ── */}
+      <div style={{
+        height: "40px",
+        background: "var(--cream-light)",
+      }} />
 
       <style>{`
         @media (max-width: 860px) {

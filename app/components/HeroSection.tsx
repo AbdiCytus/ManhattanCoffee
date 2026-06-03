@@ -1,6 +1,83 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+
+/* ─────────────────────────────────────────────────────────
+   COUNTER HOOK — animates a numeric value when in viewport
+   ───────────────────────────────────────────────────────── */
+function useCounter(target: number, duration = 1400, suffix = "") {
+  const [val, setVal] = useState(0);
+  const ref = useRef<HTMLDivElement | null>(null);
+  const started = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !started.current) {
+          started.current = true;
+          const start = performance.now();
+          const tick = (now: number) => {
+            const progress = Math.min((now - start) / duration, 1);
+            // Ease-out cubic
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setVal(Math.round(eased * target));
+            if (progress < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.5 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [target, duration]);
+
+  return { ref, display: val + suffix };
+}
+
+/* Individual stat display — handles floats & suffixes */
+function StatCounter({ raw, label }: { raw: string; label: string }) {
+  // Parse: "50+" → target=50, suffix="+"  |  "4.9" → target=49, div by 10  |  "5yr" → target=5, suffix="yr"
+  const match = raw.match(/^(\d+\.?\d*)(\D*)$/);
+  const num = match ? parseFloat(match[1]) : 0;
+  const suffix = match ? match[2] : "";
+  const isDecimal = raw.includes(".");
+
+  const intTarget = isDecimal ? Math.round(num * 10) : Math.round(num);
+  const { ref, display } = useCounter(intTarget, 1600);
+
+  const displayStr = isDecimal
+    ? (parseInt(display) / 10).toFixed(1) + suffix
+    : display + suffix;
+
+  return (
+    <div ref={ref}>
+      <div style={{
+        fontFamily: "var(--font-display), serif",
+        fontSize: "2rem",
+        fontWeight: 600,
+        color: "var(--charcoal)",
+        lineHeight: 1,
+      }}>
+        {displayStr}
+      </div>
+      <div style={{
+        fontFamily: "var(--font-body), sans-serif",
+        fontSize: "0.68rem",
+        letterSpacing: "0.12em",
+        textTransform: "uppercase",
+        color: "var(--charcoal-dim)",
+        marginTop: "4px",
+        fontWeight: 400,
+      }}>
+        {label}
+      </div>
+    </div>
+  );
+}
 
 export default function HeroSection() {
   const scrollTo = (id: string) =>
@@ -78,7 +155,7 @@ export default function HeroSection() {
             letterSpacing: "-0.01em",
           }}>
             Taste The<br />
-            <em style={{ fontStyle: "italic", fontWeight: 400, color: "var(--gold-dark)" }}>
+            <em className="gold-gradient-text" style={{ fontStyle: "italic", fontWeight: 400 }}>
               Moment
             </em>
           </h1>
@@ -94,11 +171,11 @@ export default function HeroSection() {
             marginBottom: "2.5rem",
             fontWeight: 300,
           }}>
-            Di setiap cangkir, setiap sudut ruangan — Manhattan Café menghadirkan
+            Di setiap cangkir, setiap sudut ruangan — Manhattan Coffee menghadirkan
             harmoni antara kelezatan autentik dan ketenangan yang tak ternilai.
           </p>
 
-          {/* Stats row */}
+          {/* Stats row — with counter animation */}
           <div style={{
             display: "flex",
             gap: "2.5rem",
@@ -106,32 +183,11 @@ export default function HeroSection() {
             flexWrap: "wrap",
           }}>
             {[
-              { n: "50+", l: "Menu Spesial" },
-              { n: "4.9", l: "Rating Tamu" },
-              { n: "5yr", l: "Pengalaman" },
+              { n: "50", suffix: "+", l: "Menu Spesial" },
+              { n: "4.9", suffix: "", l: "Rating Tamu" },
+              { n: "5", suffix: "yr", l: "Pengalaman" },
             ].map((s) => (
-              <div key={s.l}>
-                <div style={{
-                  fontFamily: "var(--font-display), serif",
-                  fontSize: "2rem",
-                  fontWeight: 600,
-                  color: "var(--charcoal)",
-                  lineHeight: 1,
-                }}>
-                  {s.n}
-                </div>
-                <div style={{
-                  fontFamily: "var(--font-body), sans-serif",
-                  fontSize: "0.68rem",
-                  letterSpacing: "0.12em",
-                  textTransform: "uppercase",
-                  color: "var(--charcoal-dim)",
-                  marginTop: "4px",
-                  fontWeight: 400,
-                }}>
-                  {s.l}
-                </div>
-              </div>
+              <StatCounter key={s.l} raw={s.n + s.suffix} label={s.l} />
             ))}
           </div>
 
@@ -171,46 +227,47 @@ export default function HeroSection() {
             zIndex: 0,
           }} />
 
-          {/* Small floating quote card */}
-          <div style={{
+          <div className="hero-quote-card" style={{
             position: "absolute",
             top: "18%",
             right: "0",
-            background: "var(--warm-white)",
+            background: "var(--charcoal)",
             border: "1px solid rgba(196,164,90,0.2)",
             padding: "1rem 1.25rem",
-            maxWidth: "170px",
+            maxWidth: "175px",
             zIndex: 3,
             boxShadow: "0 4px 24px rgba(28,28,28,0.06)",
           }}>
-            <div style={{
+            <span className="hero-quote-text" style={{
               fontFamily: "var(--font-display), serif",
               fontSize: "1.1rem",
               fontWeight: 600,
-              color: "var(--charcoal)",
+              color: "var(--cream-light)",
               lineHeight: 1.2,
+              display: "block",
               marginBottom: "0.4rem",
             }}>
-              &ldquo;Every sip<br />tells a story&rdquo;
-            </div>
-            <div style={{
+              &ldquo;Every sip tells a story&rdquo;
+            </span>
+            <span className="hero-quote-author" style={{
               fontFamily: "var(--font-body), sans-serif",
               fontSize: "0.65rem",
-              color: "var(--gold-dark)",
+              color: "var(--gold)",
               letterSpacing: "0.1em",
               textTransform: "uppercase",
+              display: "block",
             }}>
-              — Manhattan
-            </div>
+              - Manhattan Cafe
+            </span>
           </div>
 
           {/* Hours badge */}
-          <div style={{
+          <div className="hero-hours-badge" style={{
             position: "absolute",
             bottom: "28%",
             left: "0",
-            background: "var(--charcoal)",
-            color: "var(--cream-light)",
+            background: "var(--warm-white)",
+            color: "var(--charcoal)",
             padding: "0.85rem 1.1rem",
             zIndex: 3,
           }}>
@@ -219,7 +276,7 @@ export default function HeroSection() {
               fontSize: "0.6rem",
               letterSpacing: "0.2em",
               textTransform: "uppercase",
-              color: "var(--gold)",
+              color: "var(--gold-dark)",
               marginBottom: "0.2rem",
             }}>
               Open Daily
@@ -252,7 +309,7 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Scroll cue */}
+      {/* Scroll cue — icon only, no "Scroll" text */}
       <button
         onClick={() => scrollTo("menu")}
         aria-label="Scroll down"
@@ -274,15 +331,6 @@ export default function HeroSection() {
         onMouseEnter={(e) => (e.currentTarget.style.opacity = "1")}
         onMouseLeave={(e) => (e.currentTarget.style.opacity = "0.5")}
       >
-        <span style={{
-          fontFamily: "var(--font-body), sans-serif",
-          fontSize: "0.62rem",
-          letterSpacing: "0.2em",
-          textTransform: "uppercase",
-          color: "var(--charcoal-dim)",
-        }}>
-          Scroll
-        </span>
         <svg width="16" height="24" viewBox="0 0 16 24" fill="none">
           <rect x="6.5" y="0" width="3" height="14" rx="1.5" fill="var(--charcoal-dim)" opacity="0.4" />
           <path d="M8 20l-4-4M8 20l4-4" stroke="var(--charcoal-dim)" strokeWidth="1.5" strokeLinecap="round" />
@@ -293,12 +341,81 @@ export default function HeroSection() {
         @media (max-width: 760px) {
           .hero-grid {
             grid-template-columns: 1fr !important;
+            align-items: flex-start !important;
           }
+          /* Character column on top */
           .hero-grid > div:last-child {
-            min-height: 380px !important;
+            min-height: 320px !important;
             order: -1;
           }
           .hero-center-line { display: none; }
+
+          /* On mobile, pull the quote & hours badges out of absolute and
+             show them as a horizontal row BELOW the character image */
+          .hero-quote-card {
+            position: static !important;
+            top: auto !important; right: auto !important;
+            max-width: none !important;
+            flex: 1;
+            order: 2; /* Below image */
+            margin: 0 !important;
+            border-radius: 0 !important;
+            border-left: none !important; border-right: none !important;
+            text-align: center;
+            padding: 1.5rem !important;
+          }
+          .hero-quote-br { display: none !important; }
+          .hero-quote-text {
+            display: inline !important;
+            font-size: 1rem !important;
+            font-weight: 500 !important;
+          }
+          .hero-quote-author {
+            display: inline !important;
+            font-size: 0.9rem !important;
+            text-transform: none !important;
+            letter-spacing: normal !important;
+          }
+          /* Strip out the "— " that's hardcoded and replace with " - " in a single line */
+          
+          .hero-hours-badge {
+            position: static !important;
+            bottom: auto !important; left: auto !important;
+            flex: 1;
+            order: 3; /* Below quote */
+            margin: 0 !important;
+            border-radius: 0 !important;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 1.5rem !important;
+          }
+          .hero-hours-badge > div {
+            margin-bottom: 0 !important; /* Fix flex spacing */
+          }
+          /* Flex container for badges below character */
+          .hero-grid > div:last-child {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0 !important;
+            padding: 0 !important;
+            overflow: hidden;
+            border-radius: 12px;
+            margin-top: 1rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+          }
+          .hero-grid > div:last-child > img {
+            order: 1; /* Image on top */
+            position: static !important;
+            width: 100% !important;
+            height: auto !important;
+            object-fit: contain !important;
+            max-height: none !important;
+          }
+          /* Hide background shape on mobile to rely on the card container */
+          .hero-grid > div:last-child > div:first-child {
+            display: none !important;
+          }
         }
       `}</style>
     </section>

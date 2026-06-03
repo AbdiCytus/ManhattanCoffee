@@ -186,12 +186,12 @@ export default function Navbar() {
                     fontWeight: 500,
                     letterSpacing: "0.08em",
                     textTransform: "uppercase",
-                    color: active === link.href.slice(1) ? "var(--gold-dark)" : "var(--charcoal-mid)",
+                    color: active === link.href.slice(1) ? undefined : "var(--charcoal-mid)",
                     transition: "color 0.2s ease",
                     position: "relative",
                     paddingBottom: "3px",
                   }}
-                  className="nav-link"
+                  className={`nav-link ${active === link.href.slice(1) ? "gold-gradient-text" : ""}`}
                 >
                   {link.label}
                   <span style={{
@@ -254,6 +254,7 @@ export default function Navbar() {
             {navLinks.map((link) => (
               <li key={link.href} style={{ borderBottom: "1px solid rgba(196,164,90,0.1)" }}>
                 <a href={link.href} onClick={(e) => scrollTo(e, link.href)}
+                  className={active === link.href.slice(1) ? "gold-gradient-text" : ""}
                   style={{
                     display: "block",
                     padding: "0.85rem 0",
@@ -263,7 +264,7 @@ export default function Navbar() {
                     fontWeight: 500,
                     letterSpacing: "0.08em",
                     textTransform: "uppercase",
-                    color: active === link.href.slice(1) ? "var(--gold-dark)" : "var(--charcoal)",
+                    color: active === link.href.slice(1) ? undefined : "var(--charcoal)",
                   }}>
                   {link.label}
                 </a>

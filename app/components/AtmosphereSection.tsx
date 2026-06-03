@@ -90,14 +90,24 @@ export default function AtmosphereSection() {
                 </div>
               </div>
 
-              {/* Top middle — char-stand */}
+              {/* Top middle — cafe indoor photo */}
               <div style={{
                 gridColumn: "6 / 10", gridRow: "1 / 2",
                 overflow: "hidden", background: "var(--cream-light)", position: "relative",
               }} className="gallery-cell">
-                <Image src="/char-stand.png" alt="Manhattan character" fill
-                  style={{ objectFit: "contain", objectPosition: "bottom center", padding: "0.75rem", transition: "transform 0.7s ease" }}
+                <Image src="/cafe-indoor.png" alt="Manhattan indoor space" fill
+                  style={{ objectFit: "cover", objectPosition: "center", transition: "transform 0.7s ease" }}
                   className="gallery-img" />
+                <div style={{
+                  position: "absolute", bottom: 0, left: 0, right: 0, padding: "1.25rem",
+                  background: "linear-gradient(to top, rgba(14,11,9,0.7), transparent)",
+                }}>
+                  <div style={{
+                    fontFamily: "var(--font-body), sans-serif",
+                    fontSize: "0.6rem", letterSpacing: "0.2em",
+                    textTransform: "uppercase", color: "rgba(240,237,230,0.85)", fontWeight: 600,
+                  }}>Indoor Space</div>
+                </div>
               </div>
 
               {/* Top right — stat block */}
@@ -123,14 +133,24 @@ export default function AtmosphereSection() {
                 }}>200+ ulasan</div>
               </div>
 
-              {/* Bottom middle — char-portrait */}
+              {/* Bottom middle — cafe outdoor photo */}
               <div style={{
                 gridColumn: "6 / 10", gridRow: "2 / 3",
                 overflow: "hidden", background: "var(--cream-dark)", position: "relative",
               }} className="gallery-cell">
-                <Image src="/char-portrait.png" alt="Manhattan Portrait" fill
-                  style={{ objectFit: "cover", objectPosition: "top center", transition: "transform 0.7s ease" }}
+                <Image src="/cafe-outdoor.png" alt="Manhattan outdoor terrace" fill
+                  style={{ objectFit: "cover", objectPosition: "center", transition: "transform 0.7s ease" }}
                   className="gallery-img" />
+                <div style={{
+                  position: "absolute", bottom: 0, left: 0, right: 0, padding: "1.25rem",
+                  background: "linear-gradient(to top, rgba(14,11,9,0.7), transparent)",
+                }}>
+                  <div style={{
+                    fontFamily: "var(--font-body), sans-serif",
+                    fontSize: "0.6rem", letterSpacing: "0.2em",
+                    textTransform: "uppercase", color: "rgba(240,237,230,0.85)", fontWeight: 600,
+                  }}>Outdoor Terrace</div>
+                </div>
               </div>
 
               {/* Bottom right — gold quote */}

@@ -4,6 +4,16 @@ import { useState } from "react";
 import Image from "next/image";
 import ScrollReveal from "./ScrollReveal";
 
+/* helper type */
+type MenuItem = {
+  name: string;
+  sub: string;
+  desc: string;
+  price: string;
+  tag: string;
+  image?: string; /* optional — user fills with their own file */
+};
+
 /* =============================================
    MENU DATA
    ============================================= */
@@ -363,40 +373,40 @@ const mainCourseItems = [
    TAG COLORS
    ============================================= */
 const tagColor: Record<string, { color: string }> = {
-  Intense:       { color: "#8B0000" },
-  Classic:       { color: "#7A5C3A" },
-  Strong:        { color: "#2A4A4A" },
-  Mild:          { color: "#6B6B6B" },
-  Light:         { color: "#6B8E23" },
-  Smooth:        { color: "#4682B4" },
-  Balanced:      { color: "#C4A45A" },
-  Favorite:      { color: "#A08240" },
-  Creamy:        { color: "#B8860B" },
-  Indulgent:     { color: "#8B008B" },
-  Popular:       { color: "#C4A45A" },
-  Filling:       { color: "#7A5C3A" },
-  Fresh:         { color: "#6B8E23" },
-  Crispy:        { color: "#A08240" },
-  Savory:        { color: "#2A4A4A" },
-  Buttery:       { color: "#C4A45A" },
-  Warm:          { color: "#CD853F" },
-  "Savory-Sweet":{ color: "#8B6914" },
-  Nutty:         { color: "#8B4513" },
-  Earthy:        { color: "#556B2F" },
-  Caramel:       { color: "#D2691E" },
+  Intense: { color: "#8B0000" },
+  Classic: { color: "#7A5C3A" },
+  Strong: { color: "#2A4A4A" },
+  Mild: { color: "#6B6B6B" },
+  Light: { color: "#6B8E23" },
+  Smooth: { color: "#4682B4" },
+  Balanced: { color: "#C4A45A" },
+  Favorite: { color: "#A08240" },
+  Creamy: { color: "#B8860B" },
+  Indulgent: { color: "#8B008B" },
+  Popular: { color: "#C4A45A" },
+  Filling: { color: "#7A5C3A" },
+  Fresh: { color: "#6B8E23" },
+  Crispy: { color: "#A08240" },
+  Savory: { color: "#2A4A4A" },
+  Buttery: { color: "#C4A45A" },
+  Warm: { color: "#CD853F" },
+  "Savory-Sweet": { color: "#8B6914" },
+  Nutty: { color: "#8B4513" },
+  Earthy: { color: "#556B2F" },
+  Caramel: { color: "#D2691E" },
   "Gift-Worthy": { color: "#9370DB" },
-  Signature:     { color: "#A08240" },
+  Signature: { color: "#A08240" },
   // Non-coffee
-  Sweet:         { color: "#E91E8C" },
-  Magical:       { color: "#673AB7" },
-  Fruity:        { color: "#E65100" },
-  Tropical:      { color: "#F57F17" },
-  Refreshing:    { color: "#0288D1" },
-  Calming:       { color: "#558B2F" },
+  Sweet: { color: "#E91E8C" },
+  Magical: { color: "#673AB7" },
+  Fruity: { color: "#E65100" },
+  Tropical: { color: "#F57F17" },
+  Refreshing: { color: "#0288D1" },
+  Calming: { color: "#558B2F" },
   // Main course
-  Hearty:        { color: "#5D4037" },
-  Brunch:        { color: "#AD1457" },
-  Local:         { color: "#2E7D32" },
+  Hearty: { color: "#5D4037" },
+  Brunch: { color: "#AD1457" },
+  Local: { color: "#2E7D32" },
 };
 
 /* =============================================
@@ -405,11 +415,14 @@ const tagColor: Record<string, { color: string }> = {
 function MenuCard({
   item,
   delay = 0,
+  defaultImage = "/menu-placeholder.png",
 }: {
-  item: typeof coffeeItems[0];
+  item: MenuItem;
   delay?: number;
+  defaultImage?: string;
 }) {
   const color = tagColor[item.tag]?.color ?? "var(--gold-dark)";
+  const imgSrc = item.image ?? defaultImage;
 
   return (
     <ScrollReveal anim="fadeUp" delay={delay} threshold={0.05}>
@@ -417,7 +430,7 @@ function MenuCard({
         className="menu-card"
         style={{
           background: "var(--warm-white)",
-          padding: "1.75rem",
+          padding: "1.5rem",
           transition: "background 0.25s ease",
           height: "100%",
           display: "flex",
@@ -440,28 +453,55 @@ function MenuCard({
           {item.tag}
         </div>
 
-        {/* Name */}
-        <h3 style={{
-          fontFamily: "var(--font-display), serif",
-          fontSize: "1.35rem",
-          fontWeight: 500,
-          color: "var(--charcoal)",
-          lineHeight: 1.2,
-          marginBottom: "0.2rem",
-        }}>
-          {item.name}
-        </h3>
+        {/* Name row: image thumbnail + name/sub */}
         <div style={{
-          fontFamily: "var(--font-body), sans-serif",
-          fontSize: "0.68rem",
-          letterSpacing: "0.12em",
-          textTransform: "uppercase",
-          color: "var(--gold-dark)",
-          marginBottom: "0.85rem",
-          fontWeight: 500,
+          display: "flex",
+          alignItems: "center",
+          gap: "0.85rem",
+          marginBottom: "0.75rem",
         }}>
-          {item.sub}
+          {/* 1:1 image thumbnail */}
+          <div style={{
+            position: "relative",
+            width: "52px",
+            height: "52px",
+            flexShrink: 0,
+            borderRadius: "8px",
+            overflow: "hidden",
+            background: "var(--cream-dark)",
+          }}>
+            <Image
+              src={imgSrc}
+              alt={item.name}
+              fill
+              style={{ objectFit: "cover" }}
+            />
+          </div>
+
+          <div style={{ minWidth: 0 }}>
+            <h3 style={{
+              fontFamily: "var(--font-display), serif",
+              fontSize: "1.2rem",
+              fontWeight: 500,
+              color: "var(--charcoal)",
+              lineHeight: 1.2,
+              marginBottom: "0.15rem",
+            }}>
+              {item.name}
+            </h3>
+            <div style={{
+              fontFamily: "var(--font-body), sans-serif",
+              fontSize: "0.65rem",
+              letterSpacing: "0.12em",
+              textTransform: "uppercase",
+              color: "var(--gold-dark)",
+              fontWeight: 500,
+            }}>
+              {item.sub}
+            </div>
+          </div>
         </div>
+
         <p style={{
           fontFamily: "var(--font-body), sans-serif",
           fontSize: "0.84rem",
@@ -580,41 +620,120 @@ function CharacterBanner({
   alt,
   quote,
   role,
-  side = "right",
+  headerLabel,
+  headerTitle,
+  headerSubtitle,
+  headerEmoji,
 }: {
   src: string;
   alt: string;
   quote: string;
   role: string;
+  headerLabel: string;
+  headerTitle: string;
+  headerSubtitle: string;
+  headerEmoji: string;
   side?: "left" | "right";
 }) {
-  const isRight = side === "right";
   return (
     <ScrollReveal anim="fadeIn" delay={60}>
-      {/* Wrapper reserves space above for the character overflow */}
-      <div style={{
-        position: "relative",
-        paddingTop: "200px",   // character protrudes 200px above the panel
-        marginBottom: "2rem",
-        zIndex: 2,
-      }}>
+      {/*
+        Layout (mirrors the reference image):
+        ┌─────────────────────────────────────────────┐  ← dark bg strip (top row)
+        │  [char overflows up]  │ emoji label  Title  │
+        │                       │             Subtitle│
+        ├───────────────────────┴─────────────────────┤  ← gold box (bottom row)
+        │  [char base here]  │  SIGNATURE              │
+        │                    │  "quote..."             │
+        └─────────────────────────────────────────────┘
+      */}
+      <div
+        className="char-banner-grid"
+        style={{
+          position: "relative",
+          marginBottom: "2rem",
+          /* Extra top padding so the overflowing character has room */
+          paddingTop: "48px",
+          /* Ensure the absolute character overlay never captures pointer events */
+          isolation: "isolate",
+        }}
+      >
+        {/* ── Header strip (top row) — transparent background ── */}
+        <div
+          className="char-banner-header"
+          style={{
+            background: "transparent",
+            display: "flex",
+            alignItems: "center",
+            gap: "1.25rem",
+            padding: "1.25rem 2rem 1.25rem 300px",   /* left-pad clears character col */
+          }}
+        >
+          {/* Emoji icon — sized to match title height, vertically centered */}
+          <span style={{
+            fontSize: "clamp(1.6rem, 3.5vw, 2.2rem)",
+            lineHeight: 1,
+            flexShrink: 0,
+            display: "flex",
+            alignItems: "center",
+          }}>{headerEmoji}</span>
 
-        {/* ── Cream-dark background panel ── */}
-        <div style={{
-          background: "var(--cream-dark)",
-          minHeight: "220px",
-          display: "flex",
-          alignItems: "center",
-          paddingTop: "2.5rem",
-          paddingBottom: "2.5rem",
-          paddingLeft: isRight ? "3rem" : "280px",
-          paddingRight: isRight ? "280px" : "3rem",
-        }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{
+              fontFamily: "var(--font-body), sans-serif",
+              fontSize: "0.6rem",
+              letterSpacing: "0.26em",
+              textTransform: "uppercase",
+              color: "var(--gold-dark)",
+              fontWeight: 600,
+              marginBottom: "0.2rem",
+            }}>
+              {headerLabel}
+            </div>
+            <h3 style={{
+              fontFamily: "var(--font-display), serif",
+              fontSize: "clamp(1.6rem, 3.5vw, 2.2rem)",
+              fontWeight: 400,
+              color: "var(--charcoal)",
+              lineHeight: 1,
+            }}>
+              {headerTitle}
+            </h3>
+          </div>
+
+          {/* spacer */}
+          <div className="char-banner-spacer" style={{ flex: 1 }} />
+
+          <p className="char-banner-subtitle" style={{
+            fontFamily: "var(--font-body), sans-serif",
+            fontSize: "0.78rem",
+            color: "var(--charcoal-dim)",
+            fontWeight: 300,
+            maxWidth: "220px",
+            textAlign: "right",
+            lineHeight: 1.65,
+            flexShrink: 0,
+          }}>
+            {headerSubtitle}
+          </p>
+        </div>
+
+        {/* ── Signature box (bottom row) — cream-dark bg, adapts to light/dark ── */}
+        <div
+          className="char-banner-quote"
+          style={{
+            background: "var(--cream-dark)",
+            display: "flex",
+            alignItems: "center",
+            padding: "2rem 2.5rem 2rem 300px",   /* left-pad clears character col */
+            minHeight: "160px",
+          }}
+        >
           <div>
             <div style={{
               fontFamily: "var(--font-body), sans-serif",
               fontSize: "0.6rem",
-              letterSpacing: "0.28em",
+              letterSpacing: "0.32em",
               textTransform: "uppercase",
               color: "var(--gold-dark)",
               fontWeight: 700,
@@ -624,44 +743,51 @@ function CharacterBanner({
             </div>
             <blockquote style={{
               fontFamily: "var(--font-display), serif",
-              fontSize: "clamp(1.3rem, 2.5vw, 1.8rem)",
+              fontSize: "clamp(1.1rem, 2vw, 1.5rem)",
               fontWeight: 300,
               fontStyle: "italic",
               color: "var(--charcoal)",
-              lineHeight: 1.45,
-              maxWidth: "460px",
+              lineHeight: 1.55,
+              maxWidth: "520px",
             }}>
               &ldquo;{quote}&rdquo;
             </blockquote>
-            <div style={{
-              width: "36px",
-              height: "1.5px",
-              background: "var(--gold)",
-              marginTop: "1.5rem",
-            }} />
           </div>
         </div>
 
-        {/* ── Character — absolutely positioned, breaking through top ── */}
-        <div style={{
-          position: "absolute",
-          [isRight ? "right" : "left"]: "2rem",
-          top: 0,                    // starts from very top of the padded wrapper
-          width: "260px",
-          height: "420px",           // panel is 220px, so 200px sticks above
-          pointerEvents: "none",
-          zIndex: 10,
-          filter: "drop-shadow(0 8px 24px rgba(0,0,0,0.18))",
-        }} className="char-banner-img">
-          <Image
-            src={src}
-            alt={alt}
-            fill
-            style={{
-              objectFit: "contain",
-              objectPosition: "bottom center",
-            }}
-          />
+        {/* ── Character image — absolutely positioned, overflows upward ── */}
+        {/* pointerEvents: none ensures the overlay never intercepts tab clicks */}
+        <div
+          className="char-banner-img-wrap"
+          style={{
+            position: "absolute",
+            left: 0,
+            bottom: 0,
+            width: "280px",
+            height: "420px",
+            zIndex: 10,
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "center",
+            pointerEvents: "none",
+          }}
+        >
+          <div style={{
+            position: "relative",
+            width: "260px",
+            height: "100%",
+            filter: "drop-shadow(0 16px 40px rgba(0,0,0,0.35)) drop-shadow(0 4px 12px rgba(0,0,0,0.2))",
+          }} className="char-banner-img">
+            <Image
+              src={src}
+              alt={alt}
+              fill
+              style={{
+                objectFit: "contain",
+                objectPosition: "bottom center",
+              }}
+            />
+          </div>
         </div>
       </div>
     </ScrollReveal>
@@ -675,11 +801,11 @@ export default function MenuSection() {
   const [activeTab, setActiveTab] = useState<"coffee" | "noncoffee" | "snacks" | "pastries" | "maincourse">("coffee");
 
   const tabs = [
-    { id: "coffee",    label: "Coffee",           count: coffeeItems.length },
-    { id: "noncoffee", label: "Non-Coffee",         count: nonCoffeeItems.length },
-    { id: "snacks",    label: "Snacks & Bites",    count: snacksItems.length },
-    { id: "pastries",  label: "Pastries & Cakes",  count: pastriesItems.length },
-    { id: "maincourse",label: "Main Course",        count: mainCourseItems.length },
+    { id: "coffee", label: "Coffee", count: coffeeItems.length },
+    { id: "noncoffee", label: "Non-Coffee", count: nonCoffeeItems.length },
+    { id: "snacks", label: "Snacks & Bites", count: snacksItems.length },
+    { id: "pastries", label: "Pastries & Cakes", count: pastriesItems.length },
+    { id: "maincourse", label: "Main Course", count: mainCourseItems.length },
   ] as const;
 
   return (
@@ -727,12 +853,14 @@ export default function MenuSection() {
 
         {/* ── Tab Navigation ── */}
         <ScrollReveal anim="fadeIn" delay={100}>
-          <div style={{
+          <div className="menu-tab-nav" style={{
             display: "flex",
             gap: "0",
-            marginBottom: "3rem",
+            marginBottom: "0.5rem",
             borderBottom: "1px solid rgba(28,28,28,0.1)",
             overflowX: "auto",
+            maxWidth: "100%",
+            width: "100%",
           }}>
             {tabs.map((tab) => (
               <button
@@ -755,6 +883,7 @@ export default function MenuSection() {
                   marginBottom: "-1px",
                   transition: "all 0.2s ease",
                   whiteSpace: "nowrap",
+                  flexShrink: 0,
                   display: "flex",
                   alignItems: "center",
                   gap: "0.5rem",
@@ -779,19 +908,15 @@ export default function MenuSection() {
         {/* ── Coffee Tab ── */}
         {activeTab === "coffee" && (
           <div>
-            <CategoryHeader
-              emoji="☕"
-              label="Espresso Bar"
-              title="Specialty Coffee"
-              subtitle="Biji kopi single-origin, dipilih dan diseduh dengan presisi"
-            />
-
             <CharacterBanner
-              src="/char-coffee.png"
+              src="/char-menu-1.png"
               alt="Manhattan barista character"
               quote="Setiap biji kopi punya cerita. Kami hanya membantu Anda mendengarnya."
               role="Barista Signature"
-              side="right"
+              headerEmoji="☕"
+              headerLabel="Espresso Bar"
+              headerTitle="Specialty Coffee"
+              headerSubtitle="Biji kopi single-origin, dipilih dan diseduh dengan presisi"
             />
 
             {/* Coffee grid */}
@@ -837,19 +962,15 @@ export default function MenuSection() {
         {/* ── Snacks Tab ── */}
         {activeTab === "snacks" && (
           <div>
-            <CategoryHeader
-              emoji="🥗"
-              label="Savory Selection"
-              title="Snacks & Bites"
-              subtitle="Sajian ringan yang mengenyangkan — cocok untuk menemani kopi Anda"
-            />
-
             <CharacterBanner
-              src="/char-stand.png"
+              src="/char-menu-2.png"
               alt="Manhattan kitchen character"
               quote="Nikmat bukan hanya soal rasa. Ia dimulai dari cara kita merawat setiap bahan."
               role="Kitchen Specialist"
-              side="left"
+              headerEmoji="🥗"
+              headerLabel="Savory Selection"
+              headerTitle="Snacks & Bites"
+              headerSubtitle="Sajian ringan yang mengenyangkan — cocok untuk menemani kopi Anda"
             />
 
             <div style={{
@@ -860,7 +981,7 @@ export default function MenuSection() {
               marginTop: "1.5rem",
             }} className="menu-grid-3">
               {snacksItems.map((item, i) => (
-                <MenuCard key={item.name} item={item} delay={i * 60} />
+                <MenuCard key={item.name} item={item} delay={i * 60} defaultImage="/food-placeholder.png" />
               ))}
             </div>
           </div>
@@ -869,19 +990,15 @@ export default function MenuSection() {
         {/* ── Pastries Tab ── */}
         {activeTab === "pastries" && (
           <div>
-            <CategoryHeader
-              emoji="🥐"
-              label="Pâtisserie"
-              title="Pastries & Cakes"
-              subtitle="Dipanggang setiap pagi — dari resep tradisional Eropa dengan bahan terbaik"
-            />
-
             <CharacterBanner
-              src="/char-stand.png"
+              src="/char-menu-2.png"
               alt="Manhattan kitchen character"
               quote="Pastry terbaik lahir dari kesabaran, presisi, dan cinta pada setiap lapisan."
               role="Pâtissier"
-              side="right"
+              headerEmoji="🥐"
+              headerLabel="Pâtisserie"
+              headerTitle="Pastries & Cakes"
+              headerSubtitle="Dipanggang setiap pagi — dari resep tradisional Eropa dengan bahan terbaik"
             />
 
             <div style={{
@@ -892,7 +1009,7 @@ export default function MenuSection() {
               marginTop: "1.5rem",
             }} className="menu-grid-3">
               {pastriesItems.map((item, i) => (
-                <MenuCard key={item.name} item={item} delay={i * 55} />
+                <MenuCard key={item.name} item={item} delay={i * 55} defaultImage="/food-placeholder.png" />
               ))}
             </div>
           </div>
@@ -901,18 +1018,15 @@ export default function MenuSection() {
         {/* ── Non-Coffee Tab ── */}
         {activeTab === "noncoffee" && (
           <div>
-            <CategoryHeader
-              emoji="🍵"
-              label="Beverages"
-              title="Non-Coffee Drinks"
-              subtitle="Minuman segar tanpa kafein — untuk semua selera"
-            />
             <CharacterBanner
-              src="/char-coffee.png"
+              src="/char-menu-1.png"
               alt="Manhattan beverage character"
               quote="Bukan hanya untuk para pecinta kopi — ada cangkir untuk setiap jiwa."
               role="Beverage Specialist"
-              side="left"
+              headerEmoji="🍵"
+              headerLabel="Beverages"
+              headerTitle="Non-Coffee Drinks"
+              headerSubtitle="Minuman segar tanpa kafein — untuk semua selera"
             />
             <div style={{
               display: "grid",
@@ -954,18 +1068,15 @@ export default function MenuSection() {
         {/* ── Main Course Tab ── */}
         {activeTab === "maincourse" && (
           <div>
-            <CategoryHeader
-              emoji="🍽️"
-              label="Main Course"
-              title="Makanan Berat"
-              subtitle="Dari masakan lokal autentik hingga sajian internasional bergaya"
-            />
             <CharacterBanner
-              src="/char-stand.png"
+              src="/char-menu-2.png"
               alt="Manhattan kitchen character"
               quote="Dari nasi goreng hingga steak — setiap piring adalah karya yang kami banggakan."
               role="Executive Chef"
-              side="right"
+              headerEmoji="🍽️"
+              headerLabel="Main Course"
+              headerTitle="Makanan Berat"
+              headerSubtitle="Dari masakan lokal autentik hingga sajian internasional bergaya"
             />
             <div style={{
               display: "grid",
@@ -975,7 +1086,7 @@ export default function MenuSection() {
               marginTop: "1.5rem",
             }} className="menu-grid-3">
               {mainCourseItems.map((item, i) => (
-                <MenuCard key={item.name} item={item} delay={i * 50} />
+                <MenuCard key={item.name} item={item} delay={i * 50} defaultImage="/food-placeholder.png" />
               ))}
             </div>
             <ScrollReveal anim="fadeUp">
@@ -1041,14 +1152,80 @@ export default function MenuSection() {
 
       <style>{`
         .menu-card:hover { background: var(--cream-light) !important; }
+
+        /* ── Hide the unwanted scrollbar on tab row ── */
+        .menu-tab-nav {
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+        }
+        .menu-tab-nav::-webkit-scrollbar { display: none; }
+
+        /* ── CharacterBanner: tablet ── */
         @media (max-width: 900px) {
           .menu-grid-3 { grid-template-columns: repeat(2, 1fr) !important; }
           .menu-header-grid { grid-template-columns: 1fr !important; }
+
+          .char-banner-grid { padding-top: 60px !important; }
+          .char-banner-header,
+          .char-banner-quote { padding-left: 220px !important; }
+          .char-banner-img-wrap { width: 210px !important; height: 340px !important; }
+          .char-banner-img-wrap .char-banner-img { width: 190px !important; }
         }
-        @media (max-width: 560px) {
+
+        /* ── CharacterBanner: mobile ── */
+        @media (max-width: 640px) {
           .menu-grid-3 { grid-template-columns: 1fr !important; }
-          .char-banner { grid-template-columns: 1fr !important; }
-          .char-banner-img { width: 120px !important; margin: 0 auto; }
+
+          /* Banner layout for mobile: character on left overlapping header box */
+          .char-banner-grid {
+            padding-top: 40px !important; /* space for character top overflow */
+            display: block !important;
+            min-height: 140px !important; /* ensure container has height */
+            margin-bottom: 2.5rem !important; /* extra spacing below banner */
+          }
+          
+          /* Hide the signature quote box entirely */
+          .char-banner-quote {
+            display: none !important;
+          }
+
+          /* Header box becomes the main visible box */
+          .char-banner-header {
+            background: var(--cream-dark) !important;
+            padding: 1.5rem 1rem 1.5rem 140px !important; /* padding-left clears character */
+            border-radius: 4px;
+            min-height: 120px !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 1rem !important;
+          }
+
+          /* Resize character for mobile and place on left */
+          .char-banner-img-wrap {
+            position: absolute !important;
+            left: -20px !important; /* hang off edge */
+            bottom: 0 !important;
+            width: 170px !important;
+            height: 220px !important;
+            justify-content: flex-end !important;
+            align-items: flex-end !important;
+            z-index: 10 !important;
+          }
+          .char-banner-img-wrap .char-banner-img {
+            width: 170px !important;
+          }
+
+          /* Hide spacer and subtitle to keep it clean */
+          .char-banner-spacer,
+          .char-banner-subtitle {
+            display: none !important;
+          }
+
+          /* Tab navigation: scrollable, no scrollbar, touch-friendly */
+          .menu-tab-nav {
+            -webkit-overflow-scrolling: touch !important;
+          }
         }
       `}</style>
     </section>

@@ -279,6 +279,32 @@ h1, h2, h3, h4 {
 }
 
 /* ===================================
+   GOLDEN GRADIENT TEXT ANIMATION
+   =================================== */
+@keyframes goldShimmer {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.gold-gradient-text {
+  background: linear-gradient(
+    270deg,
+    #C4A45A,
+    #E8D48B,
+    #F5E6A3,
+    #D4B870,
+    #A08240,
+    #C4A45A
+  );
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShimmer 4s ease infinite;
+}
+
+/* ===================================
    RESPONSIVE BREAKPOINTS
    =================================== */
 @media (max-width: 768px) {
