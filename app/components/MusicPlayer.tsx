@@ -7,6 +7,7 @@ export default function MusicPlayer() {
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const autoplayAttemptedRef = useRef(false);
 
   useEffect(() => {
     const audio = new Audio("/music/background.mp3");
@@ -14,10 +15,32 @@ export default function MusicPlayer() {
     audio.volume = 0.4;
     audioRef.current = audio;
 
-    const handleCanPlay = () => setReady(true);
-    audio.addEventListener("canplaythrough", handleCanPlay);
+    const tryAutoplay = () => {
+      if (autoplayAttemptedRef.current) return;
+      autoplayAttemptedRef.current = true;
+      audio.play()
+        .then(() => setPlaying(true))
+        .catch(() => {
+          // Autoplay blocked by browser — wait for first user interaction
+          const playOnInteraction = () => {
+            audio.play()
+              .then(() => setPlaying(true))
+              .catch(() => {});
+            document.removeEventListener("click", playOnInteraction);
+            document.removeEventListener("touchstart", playOnInteraction);
+            document.removeEventListener("keydown", playOnInteraction);
+          };
+          document.addEventListener("click", playOnInteraction, { once: true });
+          document.addEventListener("touchstart", playOnInteraction, { once: true });
+          document.addEventListener("keydown", playOnInteraction, { once: true });
+        });
+    };
 
-    // Try to detect if file exists
+    const handleCanPlay = () => {
+      setReady(true);
+      tryAutoplay();
+    };
+    audio.addEventListener("canplaythrough", handleCanPlay);
     audio.addEventListener("error", () => setReady(false));
 
     return () => {

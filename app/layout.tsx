@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   title: "Manhattan Coffee - Taste The Moment",
   description:
     "Manhattan Coffee menghadirkan pengalaman kopi premium dengan suasana elegan. Menu spesial, sajian autentik, dan momen tak terlupakan.",
-  keywords: ["manhattan cafe", "coffee", "cafe jakarta", "umamusume", "kopi premium"],
+  keywords: ["manhattan cafe", "coffee", "cafe kalimantan", "umamusume", "kopi premium"],
   openGraph: {
     title: "Manhattan Coffee - Taste The Moment",
     description: "Pengalaman kopi premium dengan suasana elegan dan sajian autentik.",

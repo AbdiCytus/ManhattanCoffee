@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import ScrollReveal from "./ScrollReveal";
 
@@ -776,7 +776,8 @@ function CharacterBanner({
             position: "relative",
             width: "260px",
             height: "100%",
-            filter: "drop-shadow(0 16px 40px rgba(0,0,0,0.35)) drop-shadow(0 4px 12px rgba(0,0,0,0.2))",
+            /* Only keep top/side shadow — no bottom shadow on the character */
+            filter: "drop-shadow(0 -8px 24px rgba(0,0,0,0.28)) drop-shadow(-4px 0 12px rgba(0,0,0,0.15)) drop-shadow(4px 0 12px rgba(0,0,0,0.12))",
           }} className="char-banner-img">
             <Image
               src={src}
@@ -795,10 +796,111 @@ function CharacterBanner({
 }
 
 /* =============================================
+   MENU GRID — collapse/expand with gradient fade
+   ============================================= */
+const DESKTOP_LIMIT = 6;
+
+function MenuGrid({
+  items,
+  expanded,
+  onToggle,
+  defaultImage = "/menu-placeholder.png",
+}: {
+  items: MenuItem[];
+  expanded: boolean;
+  onToggle: () => void;
+  defaultImage?: string;
+}) {
+  /* We render all items but clamp the visible height based on expanded state.
+     Using a CSS class + inline maxHeight lets us animate smoothly.
+     Card height ≈ 220px; gap is 1px; we show 2 rows on desktop (3 col), 3 rows on mobile (1 col).
+     Limit: desktop >6, mobile >3 items trigger the collapse. */
+  const needsCollapse = items.length > DESKTOP_LIMIT;
+
+  return (
+    <div style={{ marginTop: "1.5rem", marginBottom: "1.5rem" }}>
+      {/* ─ Grid wrapper: clamp height when not expanded ─ */}
+      <div
+        className={`menu-grid-wrapper${needsCollapse && !expanded ? " menu-grid-fade" : ""}`}
+        style={needsCollapse && !expanded ? {
+          /* desktop: show 2 rows × ~230px = 460px; mobile: 3 rows × ~230px = 690px */
+          maxHeight: "460px",
+        } : undefined}
+      >
+        {/* mobile-specific clamp via inline style override done by CSS class below */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 1fr)",
+            gap: "1px",
+            background: "rgba(28,28,28,0.07)",
+          }}
+          className="menu-grid-3"
+        >
+          {items.map((item, i) => (
+            <MenuCard
+              key={item.name}
+              item={item}
+              delay={i * 50}
+              defaultImage={defaultImage}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* ─ Toggle button — only shown when there are more items than the limit ─ */}
+      {needsCollapse && (
+        <div style={{ display: "flex", justifyContent: "center", marginTop: expanded ? "1.5rem" : "0", paddingTop: "1rem" }}>
+          <button
+            onClick={onToggle}
+            className={`menu-show-btn${expanded ? " expanded" : ""}`}
+            aria-label={expanded ? "Tampilkan lebih sedikit" : "Tampilkan semuanya"}
+          >
+            {expanded ? "Tampilkan Lebih Sedikit" : "Tampilkan Semuanya"}
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M2 4.5L7 9.5L12 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* =============================================
    MAIN COMPONENT
    ============================================= */
+
 export default function MenuSection() {
   const [activeTab, setActiveTab] = useState<"coffee" | "noncoffee" | "snacks" | "pastries" | "maincourse">("coffee");
+  const [showAll, setShowAll] = useState<Record<string, boolean>>({});
+  const tabNavRef = useRef<HTMLDivElement>(null);
+  const [thumbLeft, setThumbLeft] = useState(0);
+  const [thumbWidth, setThumbWidth] = useState(100);
+
+  /* Update scroll thumb position & size whenever the nav scrolls or resizes */
+  useEffect(() => {
+    const el = tabNavRef.current;
+    if (!el) return;
+    const update = () => {
+      const ratio = el.clientWidth / el.scrollWidth;
+      setThumbWidth(ratio * 100);
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      setThumbLeft(maxScroll > 0 ? (el.scrollLeft / maxScroll) * (100 - ratio * 100) : 0);
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      ro.disconnect();
+    };
+  }, []);
+
+  const isExpanded = (tab: string) => !!showAll[tab];
+  const toggleShowAll = (tab: string) =>
+    setShowAll((prev) => ({ ...prev, [tab]: !prev[tab] }));
 
   const tabs = [
     { id: "coffee", label: "Coffee", count: coffeeItems.length },
@@ -853,15 +955,57 @@ export default function MenuSection() {
 
         {/* ── Tab Navigation ── */}
         <ScrollReveal anim="fadeIn" delay={100}>
-          <div className="menu-tab-nav" style={{
-            display: "flex",
-            gap: "0",
-            marginBottom: "0.5rem",
-            borderBottom: "1px solid rgba(28,28,28,0.1)",
-            overflowX: "auto",
-            maxWidth: "100%",
-            width: "100%",
-          }}>
+          {/* Custom scroll indicator — sits ABOVE the tab text, only shown on mobile */}
+          <div
+            className="menu-scroll-track-wrap"
+            aria-hidden="true"
+          >
+            <div
+              className="menu-scroll-track"
+              style={{
+                position: "relative",
+                height: "3px",
+                borderRadius: "99px",
+                overflow: "hidden",
+                marginBottom: "2px",
+              }}
+            >
+              {/* Track background */}
+              <div style={{
+                position: "absolute",
+                inset: 0,
+                background: "rgba(28,28,28,0.08)",
+                borderRadius: "99px",
+              }} />
+              {/* Moving thumb */}
+              <div
+                className="menu-scroll-thumb"
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: `${thumbLeft}%`,
+                  width: `${thumbWidth}%`,
+                  height: "100%",
+                  borderRadius: "99px",
+                  background: "var(--gold-dark)",
+                  transition: "left 0.08s ease",
+                }}
+              />
+            </div>
+          </div>
+
+          <div
+            ref={tabNavRef}
+            className="menu-tab-nav"
+            style={{
+              display: "flex",
+              gap: "0",
+              borderBottom: "1px solid rgba(28,28,28,0.1)",
+              overflowX: "auto",
+              maxWidth: "100%",
+              width: "100%",
+            }}
+          >
             {tabs.map((tab) => (
               <button
                 key={tab.id}
@@ -920,18 +1064,11 @@ export default function MenuSection() {
             />
 
             {/* Coffee grid */}
-            <div style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: "1px",
-              background: "rgba(28,28,28,0.07)",
-              marginTop: "1.5rem",
-              marginBottom: "1.5rem",
-            }} className="menu-grid-3">
-              {coffeeItems.map((item, i) => (
-                <MenuCard key={item.name} item={item} delay={i * 50} />
-              ))}
-            </div>
+            <MenuGrid
+              items={coffeeItems}
+              expanded={isExpanded("coffee")}
+              onToggle={() => toggleShowAll("coffee")}
+            />
 
             {/* Coffee note */}
             <ScrollReveal anim="fadeUp">
@@ -972,18 +1109,12 @@ export default function MenuSection() {
               headerTitle="Snacks & Bites"
               headerSubtitle="Sajian ringan yang mengenyangkan — cocok untuk menemani kopi Anda"
             />
-
-            <div style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: "1px",
-              background: "rgba(28,28,28,0.07)",
-              marginTop: "1.5rem",
-            }} className="menu-grid-3">
-              {snacksItems.map((item, i) => (
-                <MenuCard key={item.name} item={item} delay={i * 60} defaultImage="/food-placeholder.png" />
-              ))}
-            </div>
+            <MenuGrid
+              items={snacksItems}
+              expanded={isExpanded("snacks")}
+              onToggle={() => toggleShowAll("snacks")}
+              defaultImage="/food-placeholder.png"
+            />
           </div>
         )}
 
@@ -1000,18 +1131,12 @@ export default function MenuSection() {
               headerTitle="Pastries & Cakes"
               headerSubtitle="Dipanggang setiap pagi — dari resep tradisional Eropa dengan bahan terbaik"
             />
-
-            <div style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: "1px",
-              background: "rgba(28,28,28,0.07)",
-              marginTop: "1.5rem",
-            }} className="menu-grid-3">
-              {pastriesItems.map((item, i) => (
-                <MenuCard key={item.name} item={item} delay={i * 55} defaultImage="/food-placeholder.png" />
-              ))}
-            </div>
+            <MenuGrid
+              items={pastriesItems}
+              expanded={isExpanded("pastries")}
+              onToggle={() => toggleShowAll("pastries")}
+              defaultImage="/food-placeholder.png"
+            />
           </div>
         )}
 
@@ -1028,17 +1153,11 @@ export default function MenuSection() {
               headerTitle="Non-Coffee Drinks"
               headerSubtitle="Minuman segar tanpa kafein — untuk semua selera"
             />
-            <div style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: "1px",
-              background: "rgba(28,28,28,0.07)",
-              marginTop: "1.5rem",
-            }} className="menu-grid-3">
-              {nonCoffeeItems.map((item, i) => (
-                <MenuCard key={item.name} item={item} delay={i * 50} />
-              ))}
-            </div>
+            <MenuGrid
+              items={nonCoffeeItems}
+              expanded={isExpanded("noncoffee")}
+              onToggle={() => toggleShowAll("noncoffee")}
+            />
             <ScrollReveal anim="fadeUp">
               <div style={{
                 background: "var(--cream-dark)",
@@ -1078,17 +1197,12 @@ export default function MenuSection() {
               headerTitle="Makanan Berat"
               headerSubtitle="Dari masakan lokal autentik hingga sajian internasional bergaya"
             />
-            <div style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: "1px",
-              background: "rgba(28,28,28,0.07)",
-              marginTop: "1.5rem",
-            }} className="menu-grid-3">
-              {mainCourseItems.map((item, i) => (
-                <MenuCard key={item.name} item={item} delay={i * 50} defaultImage="/food-placeholder.png" />
-              ))}
-            </div>
+            <MenuGrid
+              items={mainCourseItems}
+              expanded={isExpanded("maincourse")}
+              onToggle={() => toggleShowAll("maincourse")}
+              defaultImage="/food-placeholder.png"
+            />
             <ScrollReveal anim="fadeUp">
               <div style={{
                 background: "var(--cream-dark)",
@@ -1153,12 +1267,87 @@ export default function MenuSection() {
       <style>{`
         .menu-card:hover { background: var(--cream-light) !important; }
 
-        /* ── Hide the unwanted scrollbar on tab row ── */
+        /* ── Tab nav: always hide native scrollbar ── */
         .menu-tab-nav {
           scrollbar-width: none;
           -ms-overflow-style: none;
         }
         .menu-tab-nav::-webkit-scrollbar { display: none; }
+
+        /* ── Custom scroll indicator: HIDDEN on desktop ── */
+        .menu-scroll-track-wrap { display: none; }
+
+        /* ── Custom scroll indicator: VISIBLE on mobile ── */
+        @media (max-width: 640px) {
+          .menu-scroll-track-wrap {
+            display: block;
+            margin-bottom: 4px;
+          }
+          /* Animated thumb — gold gradient glow matching the Moments title */
+          .menu-scroll-thumb {
+            background: linear-gradient(
+              270deg,
+              #C4A45A,
+              #E8D48B,
+              #F5E6A3,
+              #D4B870,
+              #A08240,
+              #C4A45A
+            ) !important;
+            background-size: 300% 100% !important;
+            animation: goldShimmer 4s ease infinite !important;
+            box-shadow: 0 0 8px rgba(196,164,90,0.5);
+          }
+        }
+
+        /* ── Collapse/expand gradient fade ── */
+        .menu-grid-wrapper {
+          position: relative;
+          transition: max-height 0.5s ease;
+          overflow: hidden;
+        }
+        .menu-grid-fade::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          height: 180px;
+          background: linear-gradient(to bottom, transparent, var(--warm-white) 90%);
+          pointer-events: none;
+          z-index: 2;
+        }
+        .menu-show-btn {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          margin: 0 auto;
+          padding: 0.7rem 1.8rem;
+          background: none;
+          border: 1px solid rgba(28,28,28,0.18);
+          border-radius: 2rem;
+          cursor: pointer;
+          font-family: var(--font-body), sans-serif;
+          font-size: 0.74rem;
+          font-weight: 500;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: var(--charcoal);
+          transition: all 0.22s ease;
+          position: relative;
+          z-index: 3;
+        }
+        .menu-show-btn:hover {
+          background: var(--charcoal);
+          color: var(--cream-light);
+          border-color: var(--charcoal);
+        }
+        .menu-show-btn svg {
+          transition: transform 0.3s ease;
+        }
+        .menu-show-btn.expanded svg {
+          transform: rotate(180deg);
+        }
 
         /* ── CharacterBanner: tablet ── */
         @media (max-width: 900px) {
@@ -1178,21 +1367,20 @@ export default function MenuSection() {
 
           /* Banner layout for mobile: character on left overlapping header box */
           .char-banner-grid {
-            padding-top: 40px !important; /* space for character top overflow */
+            padding-top: 40px !important;
             display: block !important;
-            min-height: 140px !important; /* ensure container has height */
-            margin-bottom: 2.5rem !important; /* extra spacing below banner */
+            min-height: 140px !important;
+            margin-top: 2rem !important; /* space between course tabs and character layout */
+            margin-bottom: 1.5rem !important; /* tight with the menu list below */
           }
-          
+
           /* Hide the signature quote box entirely */
-          .char-banner-quote {
-            display: none !important;
-          }
+          .char-banner-quote { display: none !important; }
 
           /* Header box becomes the main visible box */
           .char-banner-header {
             background: var(--cream-dark) !important;
-            padding: 1.5rem 1rem 1.5rem 140px !important; /* padding-left clears character */
+            padding: 1.5rem 1rem 1.5rem 140px !important;
             border-radius: 4px;
             min-height: 120px !important;
             flex-direction: row !important;
@@ -1201,10 +1389,10 @@ export default function MenuSection() {
             gap: 1rem !important;
           }
 
-          /* Resize character for mobile and place on left */
+          /* Resize character for mobile */
           .char-banner-img-wrap {
             position: absolute !important;
-            left: -20px !important; /* hang off edge */
+            left: -20px !important;
             bottom: 0 !important;
             width: 170px !important;
             height: 220px !important;
@@ -1218,13 +1406,23 @@ export default function MenuSection() {
 
           /* Hide spacer and subtitle to keep it clean */
           .char-banner-spacer,
-          .char-banner-subtitle {
-            display: none !important;
+          .char-banner-subtitle { display: none !important; }
+
+          /* Tab navigation: touch-friendly */
+          .menu-tab-nav { -webkit-overflow-scrolling: touch !important; }
+
+          /* Gradient fade uses page background */
+          .menu-grid-fade::after {
+            background: linear-gradient(to bottom, transparent, var(--warm-white) 90%) !important;
           }
 
-          /* Tab navigation: scrollable, no scrollbar, touch-friendly */
-          .menu-tab-nav {
-            -webkit-overflow-scrolling: touch !important;
+          /* On mobile, show only 3 items (1 col × 3 rows ≈ 690px) when collapsed */
+          .menu-grid-wrapper:not([style*="maxHeight"]) {
+            max-height: none;
+          }
+          /* Override the desktop 460px limit with mobile 3-item height */
+          .menu-grid-fade {
+            max-height: 690px !important;
           }
         }
       `}</style>

@@ -271,6 +271,7 @@ export default function AtmosphereSection() {
                 <div style={{
                   background: "var(--cream-dark)", padding: "2.5rem 2rem",
                   position: "relative", height: "100%",
+                  display: "flex", flexDirection: "column",
                 }}>
                   {/* Large background quotation mark */}
                   <div style={{
@@ -280,32 +281,16 @@ export default function AtmosphereSection() {
                     userSelect: "none",
                   }}>&rdquo;</div>
 
-                  {/* Stars */}
-                  <div style={{ display: "flex", gap: "0.25rem", marginBottom: "1.25rem" }}>
-                    {Array.from({ length: t.stars }, (_, j) => (
-                      <span key={j} style={{ color: "var(--gold)", fontSize: "0.75rem" }}>★</span>
-                    ))}
-                  </div>
-
-                  <blockquote style={{
-                    fontFamily: "var(--font-body), sans-serif",
-                    fontSize: "0.9rem", color: "var(--charcoal-mid)",
-                    lineHeight: 1.85, fontWeight: 300, marginBottom: "1.75rem",
-                    fontStyle: "italic",
-                  }}>
-                    &ldquo;{t.quote}&rdquo;
-                  </blockquote>
-
-                  <div style={{ borderTop: "1px solid rgba(28,28,28,0.1)", paddingTop: "1rem", display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                    {/* Avatar dot */}
+                  {/* ── Profile: avatar + name + role — shown FIRST ── */}
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.5rem" }}>
                     <div style={{
-                      width: "36px", height: "36px", borderRadius: "50%",
-                      background: "var(--gold)", opacity: 0.6, flexShrink: 0,
+                      width: "42px", height: "42px", borderRadius: "50%",
+                      background: "var(--gold)", opacity: 0.7, flexShrink: 0,
                       display: "flex", alignItems: "center", justifyContent: "center",
                     }}>
                       <span style={{
                         fontFamily: "var(--font-display), serif",
-                        fontSize: "1rem", fontWeight: 600, color: "#1A1816",
+                        fontSize: "1.1rem", fontWeight: 600, color: "#1A1816",
                       }}>{t.name[0]}</span>
                     </div>
                     <div>
@@ -320,6 +305,26 @@ export default function AtmosphereSection() {
                       }}>{t.role}</div>
                     </div>
                   </div>
+
+                  {/* ── Divider ── */}
+                  <div style={{ height: "1px", background: "rgba(28,28,28,0.1)", marginBottom: "1.25rem" }} />
+
+                  {/* ── Stars ── */}
+                  <div style={{ display: "flex", gap: "0.25rem", marginBottom: "1rem" }}>
+                    {Array.from({ length: t.stars }, (_, j) => (
+                      <span key={j} style={{ color: "var(--gold)", fontSize: "0.75rem" }}>★</span>
+                    ))}
+                  </div>
+
+                  {/* ── Quote ── */}
+                  <blockquote style={{
+                    fontFamily: "var(--font-body), sans-serif",
+                    fontSize: "0.9rem", color: "var(--charcoal-mid)",
+                    lineHeight: 1.85, fontWeight: 300,
+                    fontStyle: "italic", flex: 1,
+                  }}>
+                    &ldquo;{t.quote}&rdquo;
+                  </blockquote>
                 </div>
               </ScrollReveal>
             ))}
