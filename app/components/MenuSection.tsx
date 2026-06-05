@@ -532,7 +532,7 @@ function MenuCard({
             Rp {item.price}
           </span>
           <button
-            className="btn btn-outline-dark"
+            className="btn btn-outline-dark btn-gold-gradient-hover"
             style={{ padding: "0.35rem 0.9rem", fontSize: "0.65rem" }}
           >
             Order
@@ -1063,13 +1063,6 @@ export default function MenuSection() {
               headerSubtitle="Biji kopi single-origin, dipilih dan diseduh dengan presisi"
             />
 
-            {/* Coffee grid */}
-            <MenuGrid
-              items={coffeeItems}
-              expanded={isExpanded("coffee")}
-              onToggle={() => toggleShowAll("coffee")}
-            />
-
             {/* Coffee note */}
             <ScrollReveal anim="fadeUp">
               <div style={{
@@ -1078,6 +1071,7 @@ export default function MenuSection() {
                 display: "flex",
                 gap: "1.25rem",
                 alignItems: "flex-start",
+                marginBottom: "1.5rem",
               }}>
                 <span style={{ fontSize: "1.1rem", flexShrink: 0, marginTop: "2px" }}>☛</span>
                 <p style={{
@@ -1093,6 +1087,13 @@ export default function MenuSection() {
                 </p>
               </div>
             </ScrollReveal>
+
+            {/* Coffee grid */}
+            <MenuGrid
+              items={coffeeItems}
+              expanded={isExpanded("coffee")}
+              onToggle={() => toggleShowAll("coffee")}
+            />
           </div>
         )}
 
@@ -1153,11 +1154,6 @@ export default function MenuSection() {
               headerTitle="Non-Coffee Drinks"
               headerSubtitle="Minuman segar tanpa kafein — untuk semua selera"
             />
-            <MenuGrid
-              items={nonCoffeeItems}
-              expanded={isExpanded("noncoffee")}
-              onToggle={() => toggleShowAll("noncoffee")}
-            />
             <ScrollReveal anim="fadeUp">
               <div style={{
                 background: "var(--cream-dark)",
@@ -1165,7 +1161,7 @@ export default function MenuSection() {
                 display: "flex",
                 gap: "1.25rem",
                 alignItems: "flex-start",
-                marginTop: "1.5rem",
+                marginBottom: "1.5rem",
               }}>
                 <span style={{ fontSize: "1.1rem", flexShrink: 0, marginTop: "2px" }}>☛</span>
                 <p style={{
@@ -1181,6 +1177,11 @@ export default function MenuSection() {
                 </p>
               </div>
             </ScrollReveal>
+            <MenuGrid
+              items={nonCoffeeItems}
+              expanded={isExpanded("noncoffee")}
+              onToggle={() => toggleShowAll("noncoffee")}
+            />
           </div>
         )}
 
@@ -1197,12 +1198,6 @@ export default function MenuSection() {
               headerTitle="Makanan Berat"
               headerSubtitle="Dari masakan lokal autentik hingga sajian internasional bergaya"
             />
-            <MenuGrid
-              items={mainCourseItems}
-              expanded={isExpanded("maincourse")}
-              onToggle={() => toggleShowAll("maincourse")}
-              defaultImage="/food-placeholder.png"
-            />
             <ScrollReveal anim="fadeUp">
               <div style={{
                 background: "var(--cream-dark)",
@@ -1210,7 +1205,7 @@ export default function MenuSection() {
                 display: "flex",
                 gap: "1.25rem",
                 alignItems: "flex-start",
-                marginTop: "1.5rem",
+                marginBottom: "1.5rem",
               }}>
                 <span style={{ fontSize: "1.1rem", flexShrink: 0, marginTop: "2px" }}>☛</span>
                 <p style={{
@@ -1226,6 +1221,12 @@ export default function MenuSection() {
                 </p>
               </div>
             </ScrollReveal>
+            <MenuGrid
+              items={mainCourseItems}
+              expanded={isExpanded("maincourse")}
+              onToggle={() => toggleShowAll("maincourse")}
+              defaultImage="/food-placeholder.png"
+            />
           </div>
         )}
 
@@ -1251,7 +1252,7 @@ export default function MenuSection() {
             </p>
             <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
               <button
-                className="btn btn-outline-dark"
+                className="btn btn-outline-dark btn-gold-gradient-hover"
                 onClick={() => document.getElementById("reservation")?.scrollIntoView({ behavior: "smooth" })}
               >
                 Reserve a Table
@@ -1338,9 +1339,21 @@ export default function MenuSection() {
           z-index: 3;
         }
         .menu-show-btn:hover {
-          background: var(--charcoal);
-          color: var(--cream-light);
-          border-color: var(--charcoal);
+          background: linear-gradient(
+            120deg,
+            #C4A45A,
+            #E8D48B,
+            #F5E6A3,
+            #D4B870,
+            #A08240,
+            #C4A45A
+          );
+          background-size: 200% auto;
+          color: #1A1816;
+          border-color: #C4A45A;
+          animation: goldShimmer 3s linear infinite;
+          transform: translateY(-1px);
+          box-shadow: 0 4px 15px rgba(196, 164, 90, 0.3);
         }
         .menu-show-btn svg {
           transition: transform 0.3s ease;

@@ -199,7 +199,7 @@ export default function HeroSection() {
                 <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
             </button>
-            <button className="btn btn-outline-dark" onClick={() => scrollTo("reservation")}>
+            <button className="btn btn-outline-dark btn-gold-gradient-hover" onClick={() => scrollTo("reservation")}>
               Reserve a Table
             </button>
           </div>
@@ -313,6 +313,7 @@ export default function HeroSection() {
       <button
         onClick={() => scrollTo("menu")}
         aria-label="Scroll down"
+        className="hero-scroll-cue"
         style={{
           position: "absolute",
           bottom: "2rem",
@@ -414,6 +415,11 @@ export default function HeroSection() {
           }
           /* Hide background shape on mobile to rely on the card container */
           .hero-grid > div:last-child > div:first-child {
+            display: none !important;
+          }
+
+          /* Hide scroll cue button on mobile */
+          .hero-scroll-cue {
             display: none !important;
           }
         }

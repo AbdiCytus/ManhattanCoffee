@@ -4,6 +4,7 @@ import MenuSection from "./components/MenuSection";
 import AboutSection from "./components/AboutSection";
 import AtmosphereSection from "./components/AtmosphereSection";
 import ReservationSection from "./components/ReservationSection";
+import TestimonialsSection from "./components/TestimonialsSection";
 import Footer from "./components/Footer";
 import MouseTrail from "./components/MouseTrail";
 
@@ -18,6 +19,7 @@ export default function Home() {
         <AboutSection />
         <AtmosphereSection />
         <ReservationSection />
+        <TestimonialsSection />
       </main>
       <Footer />
     </>

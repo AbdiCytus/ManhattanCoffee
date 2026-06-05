@@ -305,6 +305,32 @@ h1, h2, h3, h4 {
 }
 
 /* ===================================
+   GOLDEN GRADIENT HOVER ACTION
+   =================================== */
+.btn-gold-gradient-hover {
+  transition: all 0.3s ease !important;
+}
+.btn-gold-gradient-hover:hover {
+  transition: none !important;
+  background-image: linear-gradient(
+    120deg,
+    #C4A45A,
+    #E8D48B,
+    #F5E6A3,
+    #D4B870,
+    #A08240,
+    #C4A45A
+  ) !important;
+  background-size: 200% auto !important;
+  background-color: transparent !important;
+  color: #1A1816 !important;
+  border-color: #C4A45A !important;
+  animation: goldShimmer 3s linear infinite !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(196, 164, 90, 0.4);
+}
+
+/* ===================================
    RESPONSIVE BREAKPOINTS
    =================================== */
 @media (max-width: 768px) {

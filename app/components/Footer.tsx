@@ -24,14 +24,6 @@ const navLinks = [
   { label: "Reserve", id: "reservation" },
 ];
 
-const favorites = [
-  "Manhattan Classic",
-  "Caffè Latte",
-  "Nasi Goreng Spesial",
-  "Basque Cheesecake",
-  "Matcha Latte",
-  "Butter Croissant",
-];
 
 /* ─── SVG Icons ─── */
 function InstagramIcon() {
@@ -167,7 +159,7 @@ export default function Footer() {
         <ScrollReveal anim="fadeUp">
           <div style={{
             display: "grid",
-            gridTemplateColumns: "1.6fr 1fr 1fr 1.2fr",
+            gridTemplateColumns: "1.8fr 1fr 1.2fr",
             gap: "3rem",
             marginBottom: "3.5rem",
             paddingBottom: "3.5rem",
@@ -263,37 +255,6 @@ export default function Footer() {
                     >
                       {link.label}
                     </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* ── Favorites col ── */}
-            <div>
-              <h4 style={{
-                fontFamily: "var(--font-body), sans-serif",
-                fontSize: "0.62rem",
-                fontWeight: 700,
-                letterSpacing: "0.25em",
-                textTransform: "uppercase",
-                color: C.gold,
-                marginBottom: "1.5rem",
-              }}>
-                Favorites
-              </h4>
-              <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-                {favorites.map((item) => (
-                  <li key={item} style={{
-                    fontFamily: "var(--font-body), sans-serif",
-                    fontSize: "0.88rem",
-                    fontWeight: 300,
-                    color: C.textMuted,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.5rem",
-                  }}>
-                    <span style={{ width: "12px", height: "1px", background: C.goldDim, flexShrink: 0 }} />
-                    {item}
                   </li>
                 ))}
               </ul>
